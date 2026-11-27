@@ -1,0 +1,42 @@
+[package]
+name = "nodepulse"
+version = "1.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+repository = "https://github.com/AaaLoong/nodepulse"
+description = "Self-hosted Xray + Hysteria2 control plane, traffic quota collector, and multi-client subscription gateway"
+
+[dependencies]
+axum = { version = "0.7", features = ["json", "query", "macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "process", "signal", "sync", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+rusqlite = { version = "0.32", features = ["bundled"] }
+argon2 = "0.5"
+rand = "0.8"
+base64 = "0.22"
+sha2 = "0.10"
+hex = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
+urlencoding = "2"
+uuid = { version = "1", features = ["v4"] }
+tower-http = { version = "0.5", features = ["limit"] }
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http = "1"
+http-body-util = "0.1"
+bytes = "1"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls-native-certs = "0.8"
+
+[dev-dependencies]
+tower = { version = "0.4", features = ["util"] }
+http-body-util = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 2
+strip = true
+panic = "abort"

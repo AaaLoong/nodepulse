@@ -1,0 +1,47 @@
+diff --git a/app/dispatcher/default.go b/app/dispatcher/default.go
+index cae9735..83f2265 100644
+--- a/app/dispatcher/default.go
++++ b/app/dispatcher/default.go
+@@ -98,6 +98,7 @@ type DefaultDispatcher struct {
+ 	policy policy.Manager
+ 	stats  stats.Manager
+ 	fdns   dns.FakeDNSEngine
++	access *accessCollector
+ }
+ 
+ func init() {
+@@ -130,12 +131,25 @@ func (*DefaultDispatcher) Type() interface{} {
+ }
+ 
+ // Start implements common.Runnable.
+-func (*DefaultDispatcher) Start() error {
++func (d *DefaultDispatcher) Start() error {
++	if dir := accessStatsDirectory(); dir != "" {
++		var err error
++		d.access, err = newAccessCollector(dir)
++		if err != nil {
++			return err
++		}
++		d.access.start()
++	}
+ 	return nil
+ }
+ 
+ // Close implements common.Closable.
+-func (*DefaultDispatcher) Close() error { return nil }
++func (d *DefaultDispatcher) Close() error {
++	if d.access != nil {
++		return d.access.close()
++	}
++	return nil
++}
+ 
+ func (d *DefaultDispatcher) getLink(ctx context.Context) (*transport.Link, *transport.Link) {
+ 	opt := pipe.OptionsFromContext(ctx)
+@@ -504,5 +518,6 @@ func (d *DefaultDispatcher) routedDispatch(ctx context.Context, link *transport.
+ 		log.Record(accessMessage)
+ 	}
+ 
++	d.trackAccessLink(ctx, link, destination, handler.Tag())
+ 	handler.Dispatch(ctx, link)
+ }
