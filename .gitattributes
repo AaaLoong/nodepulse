@@ -7,3 +7,4 @@
 *.png binary
 *.jpg binary
 *.gz binary
+*.patch -whitespace
