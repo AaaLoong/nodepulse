@@ -796,6 +796,7 @@ cat > /etc/systemd/system/hysteria-server.service <<EOF
 [Unit]
 Description=Hysteria2 Server Service (NodePulse Managed)
 After=network.target
+ConditionPathExists=${HY2_CFG}
 
 [Service]
 Type=simple
@@ -843,6 +844,8 @@ else
   systemctl enable --now nodepulse-access.service
   systemctl enable --now xray.service
   systemctl enable --now nodepulse.service
+  # Enable boot recovery without starting an intentionally empty HY2 listener.
+  systemctl enable hysteria-server.service
   systemctl enable nginx.service
   systemctl restart nginx.service
   for svc in nodepulse-access xray nodepulse nginx; do
