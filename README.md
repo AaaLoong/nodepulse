@@ -53,6 +53,12 @@ curl -fsSLO https://github.com/AaaLoong/nodepulse/releases/download/v1.0.0/insta
 bash install.sh --domain node.example.com --email admin@example.com
 ```
 
+也可一行执行（先换成自己的域名和邮箱，以 root 运行）：
+
+```bash
+curl -fsSL https://github.com/AaaLoong/nodepulse/releases/download/v1.0.0/install.sh -o /tmp/nodepulse-install.sh && bash /tmp/nodepulse-install.sh --domain node.example.com --email admin@example.com
+```
+
 如使用已有证书：
 
 ```bash
@@ -122,3 +128,5 @@ bash scripts/install.sh \
 ## 更多文档
 
 - [部署、手动初始化与运维指南](docs/DEPLOYMENT.md)
+- [构建与验证范围](docs/BUILD.md)
+- [第三方源码与许可证](THIRD_PARTY.md)

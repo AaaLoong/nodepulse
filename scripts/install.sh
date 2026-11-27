@@ -6,7 +6,7 @@ set -euo pipefail
 DEFAULT_VERSION="v1.0.0"
 REPO_SLUG="AaaLoong/nodepulse"
 
-VERSION="$DEFAULT_VERSION"
+RELEASE_VERSION="$DEFAULT_VERSION"
 BUNDLE_PATH=""
 DOMAIN=""
 EMAIL=""
@@ -142,7 +142,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --version)
       [[ $# -ge 2 ]] || die "--version requires a value"
-      VERSION="$2"
+      RELEASE_VERSION="$2"
       shift 2
       ;;
     --bundle)
@@ -226,7 +226,7 @@ if [[ "$NO_START" -eq 0 ]]; then
 fi
 
 # 2. Argument validation
-[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]] || die "invalid --version: $VERSION"
+[[ "$RELEASE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]] || die "invalid --version: $RELEASE_VERSION"
 [[ -n "$DOMAIN" ]] || die "--domain is required"
 validate_port "$PANEL_PORT" || die "invalid --panel-port: $PANEL_PORT"
 validate_port "$SUB_PORT" || die "invalid --sub-port: $SUB_PORT"
@@ -397,11 +397,11 @@ if [[ -n "$BUNDLE_PATH" ]]; then
   ARCHIVE_FILE="$(cd "$(dirname "$BUNDLE_PATH")" && pwd)/$(basename "$BUNDLE_PATH")"
   SUMS_FILE="$(dirname "$ARCHIVE_FILE")/SHA256SUMS"
 else
-  ARCHIVE_NAME="nodepulse-${VERSION}-linux-amd64.tar.gz"
-  BASE_URL="https://github.com/${REPO_SLUG}/releases/download/${VERSION}"
+  ARCHIVE_NAME="nodepulse-${RELEASE_VERSION}-linux-amd64.tar.gz"
+  BASE_URL="https://github.com/${REPO_SLUG}/releases/download/${RELEASE_VERSION}"
   ARCHIVE_FILE="$TMP_WORK/$ARCHIVE_NAME"
   SUMS_FILE="$TMP_WORK/SHA256SUMS"
-  echo "[nodepulse-install] Downloading ${ARCHIVE_NAME} and SHA256SUMS (${VERSION})..."
+  echo "[nodepulse-install] Downloading ${ARCHIVE_NAME} and SHA256SUMS (${RELEASE_VERSION})..."
   curl -fsSL --proto '=https' --tlsv1.2 -o "$SUMS_FILE" "${BASE_URL}/SHA256SUMS" || die "failed to download SHA256SUMS"
   curl -fsSL --proto '=https' --tlsv1.2 -o "$ARCHIVE_FILE" "${BASE_URL}/${ARCHIVE_NAME}" || die "failed to download ${ARCHIVE_NAME}"
 fi
@@ -418,7 +418,7 @@ ACTUAL_SHA="$(sha256sum "$ARCHIVE_FILE" | awk '{print tolower($1)}')"
 [[ "$EXPECTED_SHA" == "$ACTUAL_SHA" ]] || die "SHA256 mismatch for $ARCHIVE_BASENAME (expected $EXPECTED_SHA, got $ACTUAL_SHA)"
 echo "[nodepulse-install] Checksum verified: $ARCHIVE_BASENAME ($ACTUAL_SHA)"
 
-EXPECTED_ROOT="nodepulse-${VERSION}-linux-amd64"
+EXPECTED_ROOT="nodepulse-${RELEASE_VERSION}-linux-amd64"
 UNPACK_DIR="$TMP_WORK/unpack"
 mkdir -p "$UNPACK_DIR"
 
