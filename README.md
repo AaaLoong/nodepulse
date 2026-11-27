@@ -2,13 +2,6 @@
 
 自托管双核代理控制平面、流量配额账本与多客户端订阅网关（基于 Rust + Axum + SQLite + React，后端管理 Xray-core 与 Hysteria2）。
 
-> **发布说明（v1.0.0）**
-> - 当前版本仅针对 **全新 Ubuntu 24.04 x86_64（`systemd`）** 主机提供官方支持与安装脚本验证；暂未在其他发行版或 ARM64 架构上验证。
-> - 仓库仅包含源码与安装脚本，不含任何预置业务数据、测试账号、生产证书或历史运行日志。
-> - 安装脚本与文档中的公网域名自动签发流程（Let's Encrypt）**尚未在公网真实域名上实测**，当前仅在隔离容器与本地可信测试 CA 下通过 `--no-start` 冒烟验证。
-
----
-
 ## 核心特性
 
 - **双核统一管理**：同步管理 `VLESS + REALITY (TCP/443)` 与 `Hysteria2 (UDP/443)` 入站配置；原子校验、切换与失败自动回滚。
@@ -28,22 +21,6 @@
 
 ---
 
-## 支持环境与前置条件
-
-1. **操作系统与权限**：全新安装的 **Ubuntu 24.04 LTS x86_64**，具备 `root` 权限与正常运行中的 `systemd`。
-2. **域名与 DNS**：准备一个指向当前服务器公网 IP 的域名（A / AAAA 记录已生效），例如 `node.example.com`。
-3. **防火墙 / 安全组放行端口**：
-   - `443/tcp`：VLESS + REALITY 入站
-   - `443/udp`：Hysteria2 QUIC 入站
-   - `8443/tcp`：Nginx 管理面板 HTTPS（可通过 `--panel-port` 调整）
-   - `2096/tcp`：Nginx 订阅网关 HTTPS（可通过 `--sub-port` 调整）
-   - `80/tcp`：仅在使用 `--email` 通过 Certbot `standalone` 模式签发/续期证书时需要开放且不被占用
-4. **TLS 证书（二选一）**：
-   - **方式 A（Certbot 自动签发）**：提供 `--domain` 与 `--email`，确保域名 DNS 已解析且 `80/tcp` 公网可达；
-   - **方式 B（自带证书）**：提供 `--cert /path/to/fullchain.pem` 与 `--key /path/to/privkey.pem`（需匹配域名且能通过系统 CA 信任链校验）。
-
----
-
 ## 一键部署（v1.0.0）
 
 下载并执行官方校验版安装脚本（或先下载审阅后执行）：
@@ -51,12 +28,6 @@
 ```bash
 curl -fsSLO https://github.com/AaaLoong/nodepulse/releases/download/v1.0.0/install.sh
 bash install.sh --domain node.example.com --email admin@example.com
-```
-
-也可一行执行（先换成自己的域名和邮箱，以 root 运行）：
-
-```bash
-curl -fsSL https://github.com/AaaLoong/nodepulse/releases/download/v1.0.0/install.sh -o /tmp/nodepulse-install.sh && bash /tmp/nodepulse-install.sh --domain node.example.com --email admin@example.com
 ```
 
 如使用已有证书：
@@ -104,14 +75,7 @@ bash scripts/install.sh \
 
 ## 凭据文件与首次登录
 
-- 安装完成后，面板访问地址与初始管理员账号密码仅写入 root 独占文件 **`/etc/nodepulse/install-info.txt`**（权限 `0600`），不会在终端日志或命令行参数中回显明文密码。
-- 查看凭据：
-  ```bash
-  cat /etc/nodepulse/install-info.txt
-  ```
-- 使用浏览器访问其中的 `Panel URL`（`https://<domain>:8443/np-.../`）登录后，建议立即在**系统设置**中确认节点展示名称，并妥善保管或轮换管理员密码。
 
----
 
 ## 创建首个用户与客户端
 
